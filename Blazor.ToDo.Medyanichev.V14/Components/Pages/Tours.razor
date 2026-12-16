@@ -1,0 +1,14 @@
+@page "/tours"
+@rendermode InteractiveServer
+@inject TourCatalog Catalog
+
+<PageTitle>Маршруты — Тюмень рядом</PageTitle>
+<div class="page-heading"><span class="eyebrow">ПЛАНИРУЙТЕ СВОЮ ПРОГУЛКУ</span><h1>Маршруты Тюмени</h1><p>Готовые планы для знакомства с городом — выбирайте маршрут и идите в своём ритме.</p></div>
+@foreach (var tour in Catalog.Tours)
+{
+    var guide = Catalog.Guides.First(g => g.Id == tour.GuideId);
+    var places = Catalog.Places.Where(p => tour.PlaceIds.Contains(p.Id)).ToList();
+    <article class="route-card" id="tour-@tour.Id"><div class="route-info"><div class="tour-meta"><span>@tour.Duration</span><span>·</span><span>@tour.Difficulty</span></div><h2>@tour.Title</h2><p>@tour.Description</p><div class="guide-line"><span class="avatar">@guide.Name[0]</span><span>Гид <b>@guide.Name</b><small>@guide.Specialty</small></span></div><div class="route-stops"><b>ТОЧКИ МАРШРУТА</b><ol>@foreach (var place in places){<li>@place.Name <small>@place.Address</small></li>}</ol></div></div><div class="map-panel"><div class="map-caption">КАРТА МАРШРУТА <span>ТЮМЕНЬ</span></div><div class="schematic-map"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="river-path" d="M 3 82 C 25 65 6 50 32 40 S 48 32 57 16 S 80 20 97 4"/><polyline class="route-path" points="@string.Join(" ", places.Select(p => $"{p.X},{100-p.Y}"))" /></svg>@foreach(var (place,index) in places.Select((p,i)=>(p,i))){<div class="map-pin" style="left:@(place.X)%;top:@(100-place.Y)%"><span>@(index+1)</span><small>@place.Name</small></div>}<div class="map-water-label">р. Тура</div></div><p class="map-hint">Схема центра города · точки соединены по порядку</p></div></article>
+    <div class="review-area"><div class="reviews"><h3>Отзывы <span>(@tour.Reviews.Count)</span></h3>@if(tour.Reviews.Count == 0){<p class="muted">Пока нет отзывов. Поделитесь впечатлением после прогулки.</p>}@foreach(var review in tour.Reviews){<div class="review"><b>@review.Author</b><span class="stars">@string.Concat(Enumerable.Repeat("★", review.Rating))</span><p>@review.Text</p></div>}</div><form class="review-form" @onsubmit="() => AddReview(tour.Id)" @onsubmit:preventDefault><h3>Оставить отзыв</h3><input @bind="author" placeholder="Ваше имя" required /><textarea @bind="reviewText" placeholder="Как прошла прогулка?" required /><label>Оценка <select @bind="rating"><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option></select></label><button class="button primary" type="submit">Опубликовать</button></form></div>
+}
+@code { private string author = ""; private string reviewText = ""; private int rating = 5; private void AddReview(int id) { if(string.IsNullOrWhiteSpace(author)||string.IsNullOrWhiteSpace(reviewText))return; Catalog.AddReview(id,author,reviewText,rating); author="";reviewText="";rating=5; } }

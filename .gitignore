@@ -1,0 +1,9 @@
+# Visual Studio workspace state and indexes
+.vs/
+
+# .NET build outputs
+**/bin/
+**/obj/
+
+# Local application data
+**/App_Data/

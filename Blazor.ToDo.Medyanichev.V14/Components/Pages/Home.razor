@@ -1,0 +1,18 @@
+@page "/"
+@rendermode InteractiveServer
+@inject TourCatalog Catalog
+
+<PageTitle>Тюмень — виртуальные туры</PageTitle>
+<section class="hero">
+    <div class="hero-copy"><span class="eyebrow">ВИРТУАЛЬНЫЕ ПРОГУЛКИ ПО СИБИРИ</span><h1>Тюмень<br /><em>ближе, чем кажется</em></h1><p>Откройте город через истории, архитектуру и места, которые любят местные.</p><a class="button primary" href="/tours">Выбрать маршрут <span>→</span></a></div>
+    <div class="hero-art"><div class="sun"></div><div class="hero-label">ТОБОЛЬСКИЙ ТРАКТ<br /><b>1586</b></div><div class="river"></div><div class="hill h1"></div><div class="hill h2"></div><div class="hero-building">⌂</div></div>
+</section>
+<section class="section-heading"><div><span class="eyebrow">СОБРАНО ДЛЯ ВАС</span><h2>Маршруты по городу</h2></div><a href="/tours" class="text-link">Все маршруты <span>→</span></a></section>
+<div class="tour-grid">
+    @foreach (var tour in Catalog.Tours)
+    {
+        var guide = Catalog.Guides.First(g => g.Id == tour.GuideId);
+        <a class="tour-card" href="/tours#tour-@tour.Id"><div class="tour-visual visual-@tour.Id"><span class="visual-tag">ТЮМЕНЬ · ЦЕНТР</span><span class="visual-icon">@(tour.Id == 1 ? "⌂" : "✳")</span></div><div class="tour-body"><div class="tour-meta"><span>@tour.Duration</span><span>·</span><span>@tour.Difficulty</span></div><h3>@tour.Title</h3><p>@tour.Description</p><div class="guide-line"><span class="avatar">@guide.Name[0]</span><span>Автор маршрута <b>@guide.Name</b></span></div></div></a>
+    }
+</div>
+<section class="local-note"><span>✦</span><div><b>Город в вашем темпе</b><p>Маршруты работают офлайн: все точки и описания уже внутри приложения.</p></div><a href="/places">Исследовать места →</a></section>
